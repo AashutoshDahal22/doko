@@ -1,56 +1,37 @@
-# Welcome to your Expo app 👋
+# Doko
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Doko is an Android-first Expo SDK 58 app for household shopping. Milestones 1 and 2 cover email and password accounts, a persistent session, protected Home and Profile tabs, household creation, joining by invite code, and membership lists. Shopping lists are a later milestone.
 
-## Get started
+## Run the app
 
-1. Install dependencies
+1. Use Node 24 and npm. Run `npm ci` from the repository root.
+2. Follow the [database setup](supabase/README.md) to review and apply the migrations using the pinned Supabase CLI. The database includes shopping lists and items ahead of their mobile screens.
+3. Keep `doko_private` out of the exposed API schemas. Enable email/password signup in Supabase Auth. If email confirmation is enabled, configure a working site URL, confirm the account in the browser, then return to Doko to log in.
+4. Copy `.env.example` to `.env.local` and provide the project URL and **publishable** key starting with `sb_publishable_`. Expo embeds public values in the app. Never put service keys, database passwords, or access tokens in these variables.
+5. Run `npm start` and open the project with an SDK 58 compatible client. Restart Expo when settings change. The setup page indicates missing or invalid client configuration. Native splash changes need a fresh native build to verify.
 
-   ```bash
-   npm install
-   ```
+## Architecture
 
-2. Start the app
+- Expo Router keeps session restoration and protected routes in `src/app/_layout.tsx`. Home and Profile share the existing platform-specific tab components.
+- Auth and group operations live under `src/features`. Supabase uses Expo SQLite key-value storage on native and browser storage on web.
+- A membership grants access to that household and its roster. Private profile data is not queried. Members see a short identifier, their role and join date.
+- The database generates the 16-character invite, assigns the owner atomically, and only accepts an invite code when joining. Share codes privately. They remain valid until changed in the database. Review invite attempt throttling before public launch.
 
-   ```bash
-   npx expo start
-   ```
+## Verify each milestone
 
-In the output, you'll find options to open the app in a
+Run `npm test`, `npm run lint`, and `npx tsc --noEmit`. The Node tests use native TypeScript stripping. Run `npm run db:test` against an isolated local Supabase stack to check the SQL permissions for three identities and anonymous access.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Milestone 1
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Open a protected link while signed out. Check that only the login flow appears.
+- Check invalid credentials, signup with the configured confirmation mode, login, a cold restart, and background/foreground transitions.
+- Test offline recovery during session refresh. Log out from Profile and verify that Back, reload and a protected deep link cannot restore private screens.
 
-## Get a fresh project
+### Milestone 2
 
-When you're ready, run:
+- Account A creates two households. Check the owner role, distinct invite codes and both Home entries.
+- Account B tries an invalid code, joins one household, then tries the same code again. Check that only one membership exists, B sees only the joined household and A sees both people on reopening it.
+- Account C must see neither household, including through a direct link. Verify denied reads and writes through the API as well.
+- Check double taps, no connection, retry, malformed links, Android Back and iOS navigation. If creation is interrupted, check Home before retrying.
 
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The original demo screens are preserved in `src/components/examples`. The template reset script moves or deletes application source and is not part of setup.

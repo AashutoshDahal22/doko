@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "doko",
+    "name": "Doko",
     "slug": "doko",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -28,11 +28,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#114C40",
+          "image": "./assets/images/doko.png",
+          "imageWidth": 120
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
